@@ -11,8 +11,6 @@ namespace POEAutomation
 {
     public class MovementMapForm : Form
     {
-        TextBox URL;
-        RichTextBox ITEMCopy;
 
         public MovementMapForm()
         {

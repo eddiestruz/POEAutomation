@@ -27,6 +27,7 @@ namespace POEAutomation
         public static void StepNorth()
         {
             MouseActions.ClickOnPoint(840, 100);
+            Program.LastStep = "StepNorth";
             AddLocationToHistory(new Point(840, 100));
         }
         public static void GoSouth()
@@ -46,6 +47,7 @@ namespace POEAutomation
         public static void StepSouth()
         {
             MouseActions.ClickOnPoint(840, 800);
+            Program.LastStep = "StepSouth";
             AddLocationToHistory(new Point(840, 800));
         }
         public static void GoWest()
@@ -65,6 +67,7 @@ namespace POEAutomation
         public static void StepWest()
         {
             MouseActions.ClickOnPoint(200, 525);
+            Program.LastStep = "StepWest";
             AddLocationToHistory(new Point(200, 525));
         }
         public static void GoEast()
@@ -84,6 +87,7 @@ namespace POEAutomation
         public static void StepEast()
         {
             MouseActions.ClickOnPoint(1400, 525);
+            Program.LastStep = "StepEast";
             AddLocationToHistory(new Point(1400, 525));
         }
         public static void GoNorthWest()
@@ -103,6 +107,7 @@ namespace POEAutomation
         public static void StepNorthWest()
         {
             MouseActions.ClickOnPoint(220, 110);
+            Program.LastStep = "StepNorthWest";
             AddLocationToHistory(new Point(220, 110));
         }
         public static void GoNorthEast()
@@ -122,6 +127,7 @@ namespace POEAutomation
         public static void StepNorthEast()
         {
             MouseActions.ClickOnPoint(1400, 100);
+            Program.LastStep = "StepNorthEast";
             AddLocationToHistory(new Point(1400, 100));
         }
         public static void GoSouthWest()
@@ -141,6 +147,7 @@ namespace POEAutomation
         public static void StepSouthWest()
         {
             MouseActions.ClickOnPoint(200, 880);
+            Program.LastStep = "StepSouthWest";
             AddLocationToHistory(new Point(200, 880));
         }
         public static void GoSouthEast()
@@ -160,6 +167,7 @@ namespace POEAutomation
         public static void StepSouthEast()
         {
             MouseActions.ClickOnPoint(1400, 800);
+            Program.LastStep = "StepSouthEast";
             AddLocationToHistory(new Point(1400, 800));
         }
 
@@ -181,8 +189,10 @@ namespace POEAutomation
         public static void StepSouthWestAbove()
         {
             MouseActions.ClickOnPoint(60, 720);
+            Program.LastStep = "StepSouthWestAbove";
             AddLocationToHistory(new Point(60, 720));
         }
+
         public static void UpdateCurrentLocation(int x, int y)
         {
             if (x != -1 && y != -1)
@@ -211,6 +221,45 @@ namespace POEAutomation
         {
             UpdateCurrentLocation(StepLocation);
             Program.LocationHisory.Add(Program.CurrentLocation);
+        }
+        public static void ReversLastStep()
+        {
+            int SleepTimeInMili = 2000;
+            switch (Program.LastStep)
+            {
+                case "StepNorth":
+                    Movement.StepSouth();
+                    break;
+                case "StepSouth":
+                    Movement.StepNorth();
+                    break;
+                case "StepWest":
+                    Movement.StepEast();
+                    break;
+                case "StepEast":
+                    Movement.StepWest();
+                    break;
+                case "StepNorthEast":
+                    Movement.StepWest();
+                    break;
+                case "StepNorthWest":
+                    Movement.StepSouthWest();
+                    break;
+                case "StepSouthEast":
+                    Movement.StepNorthWest();
+                    break;
+                case "StepSouthWest":
+                    Movement.StepNorthEast();
+                    break;
+                case "StepSouthWestAbove":
+                    Movement.StepNorthEast();
+                    break;
+                default:
+                    SleepTimeInMili -= 2000; 
+                    break;
+            }
+            Program.LastStep = "Reverse";
+            Thread.Sleep(SleepTimeInMili);
         }
     }
 }

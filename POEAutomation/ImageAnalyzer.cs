@@ -10,8 +10,17 @@ using System.Threading.Tasks;
 
 namespace POEAutomation
 {
-    class ImageAnalyzer
+    public class ImageAnalyzer
     {
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern IntPtr GetDesktopWindow();
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern IntPtr GetWindowDC(IntPtr window);
+        [DllImport("gdi32.dll", SetLastError = true)]
+        public static extern uint GetPixel(IntPtr dc, int x, int y);
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern int ReleaseDC(IntPtr window, IntPtr dc);
+
         private static int HeightSampleRate = 20;
         private static int WidthSampleRate = 12;
 
@@ -29,6 +38,21 @@ namespace POEAutomation
 
             return img;
         }
+        public static System.Drawing.Image SnapScreen(string SnapName, int WidthS, int WidthE, int HeightS, int HeightE)
+        {
+            ScreenCapture sc = new ScreenCapture();
+            System.Drawing.Image img = sc.CaptureScreen();
+            img.Save(SnapName);
+            return img;
+        }
+        public static System.Drawing.Image SnapScreen(int WidthS, int WidthE, int HeightS, int HeightE)
+        {
+            ScreenCapture sc = new ScreenCapture();
+            System.Drawing.Image img = sc.CaptureScreen( WidthS, WidthE, HeightS, HeightE);
+
+            return img;
+        }
+        //CaptureScreen(int WidthS, int WidthE, int HeightS, int HeightE)
         public static bool CheckIfPixelsAreSimilareRedText(Color Pixel1, Color Pixel2)
         {
             bool isPixel1Red = Pixel1.R >= 100 && Pixel1.R <= 150 && Pixel1.G <= 100 && Pixel1.B <= 50;
@@ -544,6 +568,35 @@ namespace POEAutomation
                 }
             }
             return Location;
+        }
+        public static bool FindLoadingScreenMatchPercent(Color[,] ImagePixels, Color[,] SmallerImage)
+        {
+            //row 792 c 747
+            int Matches = 0;
+            int k = 0;
+            Point Location = new Point(-1, -1);
+            
+            if (CheckIfPixelsVerySimilare(SmallerImage[0, 0], ImagePixels[792, 747 +k]) == true)
+                Matches++;
+            k += 10;
+            if (CheckIfPixelsVerySimilare(SmallerImage[0, k], ImagePixels[792, 747 + k]) == true)
+                Matches++;
+            k += 10;
+            if (CheckIfPixelsVerySimilare(SmallerImage[0, k], ImagePixels[792, 747 + k]) == true)
+                Matches++;
+            k += 10;
+            if (CheckIfPixelsVerySimilare(SmallerImage[0, k], ImagePixels[792, 747 + k]) == true)
+                Matches++;
+            k += 10;
+            if (CheckIfPixelsVerySimilare(SmallerImage[0, k], ImagePixels[792, 747 + k]) == true)
+                Matches++;
+            k += 10;
+            if (CheckIfPixelsVerySimilare(SmallerImage[0, k], ImagePixels[792, 747 + k]) == true)
+                Matches++;
+            k += 10;
+            if (Matches >= 5)
+                return true;
+            return false;
         }
         public static bool FindStashLoadingScreenMatchPercent(Color[,] ImagePixels, Color[,] SmallerImage)
         {

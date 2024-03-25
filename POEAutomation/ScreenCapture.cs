@@ -18,7 +18,10 @@ namespace POEAutomation
         {
             return CaptureWindow(User32.GetDesktopWindow());
         }
-
+        public Image CaptureScreen(int WidthS, int WidthE, int HeightS, int HeightE)
+        {
+            return CaptureWindow(User32.GetDesktopWindow());
+        }
         /// <summary>
         /// Creates an Image object containing a screen shot of a specific window
         /// </summary>
@@ -55,7 +58,32 @@ namespace POEAutomation
 
             return img;
         }
+        public Image CaptureWindow(IntPtr handle, int WidthS, int WidthE, int HeightS, int HeightE)
+        {
+            // get te hDC of the target window
+            IntPtr hdcSrc = User32.GetWindowDC(handle);
 
+            // create a device context we can copy to
+            IntPtr hdcDest = GDI32.CreateCompatibleDC(hdcSrc);
+            // create a bitmap we can copy it to,
+            IntPtr hBitmap = GDI32.CreateCompatibleBitmap(hdcSrc, WidthE-WidthS, HeightE- HeightS);
+            // select the bitmap object
+            IntPtr hOld = GDI32.SelectObject(hdcDest, hBitmap);
+            // bitblt over
+            GDI32.BitBlt(hdcDest, WidthS, HeightS, WidthE, HeightE, hdcSrc, 0, 0, GDI32.SRCCOPY);
+            // restore selection
+            GDI32.SelectObject(hdcDest, hOld);
+            // clean up 
+            GDI32.DeleteDC(hdcDest);
+            User32.ReleaseDC(handle, hdcSrc);
+
+            // get a .NET image object for it
+            Image img = Image.FromHbitmap(hBitmap);
+            // free up the Bitmap object
+            GDI32.DeleteObject(hBitmap);
+
+            return img;
+        }
         /// <summary>
         /// Captures a screen shot of a specific window, and saves it to a file
         /// </summary>

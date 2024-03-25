@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace POEAutomation
 {
@@ -58,13 +59,35 @@ namespace POEAutomation
         {
             ClickOnPoint(Location.Y, Location.X);
         }
-        public static void ClickOnPoint(int X, int Y)
+        public static void ClickOnPoint(int W, int H)
         {
-            if (Program.IsProgWorking && Y != -1 && X != -1)
+            if (Program.IsProgWorking && H != -1 && W != -1)
             {
-                SetCursorPosProtected(X, Y);
+                SetCursorPosProtected(W, H);
                 Thread.Sleep(30);
-                DoClickMouse((uint)X, (uint)Y);
+                DoClickMouse((uint)W, (uint)H);
+            }
+        }
+        public static void ScrollDown(int ScrollTimes)
+        {
+            if (Program.IsProgWorking)
+            {
+                for (int i = 0; i < ScrollTimes; i++)
+                {
+                    SendKeys.SendWait("{PGDN}");
+                    Thread.Sleep(50);
+                }
+            }
+        }
+        public static void ScrollUp(int ScrollTimes)
+        {
+            if (Program.IsProgWorking)
+            {
+                for (int i = 0; i < ScrollTimes; i++)
+                {
+                    SendKeys.SendWait("{PGUP}");
+                    Thread.Sleep(10);
+                }
             }
         }
         public static void SetCursorPosProtected(int X, int Y)
