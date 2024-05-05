@@ -17,6 +17,9 @@ namespace AddCreator
     {
         static void Main(string[] args)
         {
+            //PicksForm picksForm = new PicksForm();
+            //picksForm.ShowDialog();
+
             string videoScreenShotsPath = @"C:\Users\Eddie\Desktop\temp\Chanel\Bank\video screens";
 
             VideoManager videoManager = new VideoManager();
@@ -29,7 +32,7 @@ namespace AddCreator
             //videoManager.CropImages(@"C:\Users\Eddie\Desktop\temp\create photo\pics");
 
             //videoManager.RemoveDarkPointFromImage(@"C:\Users\Eddie\Downloads\Untitled.jpg", @"C:\Users\Eddie\Downloads\Untitled2.jpg");
-            videoManager.PutImageInsideImage(@"C:\Users\Eddie\Downloads\2frame.jpg", @"C:\Users\Eddie\Downloads\2.jpg", @"C:\Users\Eddie\Downloads\res.jpg");
+            videoManager.PutImageInsideImage(@"C:\Users\Eddie\Desktop\Project - Copy\miss1.jpg", @"C:\Users\Eddie\Desktop\Project - Copy\BackGround.jpg", @"C:\Users\Eddie\Desktop\Project - Copy\res.jpg");
 
             videoManager.RotateImage(@"C:\Users\Eddie\Desktop\temp\create photo\WaterMarkVelo.jpg",
                                      @"C:\Users\Eddie\Desktop\temp\create photo\WaterMarkVeloRot.jpg",65);

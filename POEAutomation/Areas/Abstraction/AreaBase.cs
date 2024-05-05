@@ -63,7 +63,7 @@ namespace POEAutomation.Areas.Abstraction
             {
                 ManaFistBooster.Screen.screen.ScreenImage = NewScreenImage;
 
-                Char.Flask.DrinkFlasksIfNeedTotal(Char.isCheckMana, Char.lifeBased);
+                Char.Flask.DrinkFlasksIfNeedTotal(Char.isCheckMana, Char.lifeBased, true);
 
                 Char.SendNeededKeysFromThreads();
             }

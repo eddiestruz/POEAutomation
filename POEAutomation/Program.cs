@@ -18,6 +18,7 @@ using POEAutomation.Areas;
 using ManaFistBooster;
 using POEAutomation.Areas.Abstraction;
 using POENotifications;
+using ManaFistBoosterClassLibrary.KeysImplementation;
 
 namespace POEAutomation
 {
@@ -91,8 +92,10 @@ namespace POEAutomation
             string targetPath = @"C:\Users\Eddie\Documents\My Games\Path of Exile\Eddie\Client.txt";
             var clientHandler = new ClientHandler(StrPAth, targetPath);
 
+            IKeys keysProvider = new SendInputWrapper();
+
             MoltenShellResqueGuard moltenShellResqueGuard = new MoltenShellResqueGuard(Logger);
-            var build = new MeleCyclone(moltenShellResqueGuard);
+            var build = new MeleCyclone(keysProvider, moltenShellResqueGuard);
             UsedBuild = new AreaIdentifierPicks(BuildNum.RF, @"Snap\InOrOutTown\RF\RFSkillIconInTown.jpg", @"Snap\InOrOutTown\RF\RFOutSide.jpg", build, Logger);
 
             ImageConfig = ConfigurationResolutionFactory.GetInstance("1920Window");

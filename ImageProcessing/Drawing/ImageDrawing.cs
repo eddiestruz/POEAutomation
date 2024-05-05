@@ -4,10 +4,10 @@ namespace ImageProcessing.Drawing
 {
     public class ImageDrawing : ImageDrawingBase
     {
-        const string BackgroundImagePath = @"C:\Users\Eddie\Desktop\temp\create photo\Background.png";
-        const string BlankImagePath = @"C:\Users\Eddie\Desktop\temp\create photo\blank.png";
-        const string PlayImagePath = @"C:\Users\Eddie\Desktop\temp\create photo\test\PlayTransparent2.png";
-        string waterMarkPath = @"C:\Users\Eddie\Desktop\temp\create photo\watermark.jpg";
+        const string BackgroundImagePath = @""; //@"C:\Users\Eddie\Desktop\temp\create photo\Background.png";
+        const string BlankImagePath = @""; //@"C:\Users\Eddie\Desktop\temp\create photo\blank.png";
+        const string PlayImagePath = @""; //@"C:\Users\Eddie\Desktop\temp\create photo\test\PlayTransparent2.png";
+        string waterMarkPath = @""; //@"C:\Users\Eddie\Desktop\temp\create photo\watermark.jpg";
 
 
         const int Height = 1280;
@@ -19,8 +19,8 @@ namespace ImageProcessing.Drawing
 
         public ImageDrawing()
         {
-            BackgroundImage = Image.FromFile(BackgroundImagePath);
-            PlayImage = Image.FromFile(PlayImagePath);
+            //BackgroundImage = Image.FromFile(BackgroundImagePath);
+            //PlayImage = Image.FromFile(PlayImagePath);
         }
 
         public Image CropImage(Bitmap img, Rectangle cropArea)

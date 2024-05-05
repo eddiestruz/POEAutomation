@@ -1,6 +1,4 @@
 ﻿using System;
-using TTDomain;
-using TTDomain.Abstraction;
 
 namespace TTDto
 {

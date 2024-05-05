@@ -105,7 +105,7 @@ namespace ImageProcessing
                 return true;
             return false;
         }
-  
+
         public static bool CheckIfDarkAndWhitePixelsAreMatchingInLocation(Color[,] ThaScreenImage, Color[,] Chest, int HStart, int WStart)
         {
             for (int i = 0; i < Chest.GetLength(0); i += Chest.GetLength(0) / 4)
@@ -251,7 +251,7 @@ namespace ImageProcessing
             }
             return new Point(-1, -1);
         }
-        
+
 
 
         public static Point FindImageInImage(Color[,] BigImagePixels, Color[,] SmallerImagePixels)
@@ -754,7 +754,7 @@ namespace ImageProcessing
             {
                 for (int y = 0; y < bmData.Height; y++)
                 {
-                    if (y>= HieghtS && y<= HieghtE)
+                    if (y >= HieghtS && y <= HieghtE)
                     {
                         byte* row = (byte*)bmData.Scan0 + (y * bmData.Stride);
                         for (int x = 0; x < bmData.Width; x++)
@@ -793,7 +793,7 @@ namespace ImageProcessing
 
         public static void SaveImage(string ImageName, Color[,] NewScreenImage4, int HStart, int HEnd, int WStart, int WEnd)
         {
-            Bitmap pic = new Bitmap(WEnd - WStart, HEnd - HStart, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            Bitmap pic = new Bitmap(WEnd - WStart, HEnd - HStart, PixelFormat.Format32bppArgb);
 
             for (int x = 0; x < pic.Height; x++)
             {
@@ -805,6 +805,7 @@ namespace ImageProcessing
             }
 
             pic.Save(ImageName);
+            pic.Dispose();
         }
 
         public static bool CheckIfPointSuccessfull(Point PointToVerify)
@@ -814,218 +815,78 @@ namespace ImageProcessing
             return true;
         }
 
-        //public static int CountWhiteStonePixelsInShadow(Color[,] Screen)
-        //{
-        //    int count = 0;
-        //    for (int i = 100; i < 200; i++)
-        //    {
-        //        for (int j = 0; j < 350; j++)
-        //        {
-        //            if (Screen[i, j].R >= 35 && Screen[i, j].R <= 45 && Screen[i, j].G >= 40 && Screen[i, j].G <= 50 && Screen[i, j].B >= 55 && Screen[i, j].B <= 65)
-        //            {
-        //                if (Screen[i, j].B > Screen[i, j].G + 10 && Screen[i, j].G > Screen[i, j].R + 5)
-        //                {
-        //                    count++;
-        //                }
-        //            }
-        //        }
-        //    }
-        //    return count;
-        //}
+        public static Color CalculateAverageColor(Color[,] colors, int wStart, int wEnd)
+        {
+            int width = colors.GetLength(1);
+            int height = colors.GetLength(0);
 
+            long sumR = 0, sumG = 0, sumB = 0;
+            int totalColors = height * (wEnd - wStart + 1);
 
-        //public static int CountTreesShadowsPixels(Color[,] Screen)
-        //{
-        //    int count = 0;
-        //    int Row = 480;
-        //    for (int j = 0; j < 400; j++)
-        //        if (Screen[Row, j].R >= 5 && Screen[Row, j].R <= 9 && Screen[Row, j].G >= 6 && Screen[Row, j].G <= 13 && Screen[Row, j].B >= 9 && Screen[Row, j].B <= 21)
-        //            if (Screen[Row, j].B >= Screen[Row, j].G + 3 && Screen[Row, j].G >= Screen[Row, j].R + 1)
-        //                count++;
-        //    return count;
-        //}
+            for (int i = 0; i < height; i++)
+            {
+                for (int j = 0; j < wEnd - wStart + 1; j++)
+                {
+                    sumR += colors[i, j].R;
+                    sumG += colors[i, j].G;
+                    sumB += colors[i, j].B;
+                }
+            }
 
-        //public static Point FindGreenRowInImage(object BigImagePixelsObj)
-        //{
-        //    object[] DataObjects = (object[])BigImagePixelsObj;
-        //    Color[,] BigImagePixels = (Color[,])DataObjects[0];
+            int avgR = (int)(sumR / totalColors);
+            int avgG = (int)(sumG / totalColors);
+            int avgB = (int)(sumB / totalColors);
 
-        //    int Hieght = BigImagePixels.GetLength(0);
-        //    int Width = BigImagePixels.GetLength(1);
+            return Color.FromArgb(255, avgR, avgG, avgB);
+        }
 
-        //    for (int i = 0; i < Hieght; i++)
-        //    {
-        //        for (int j = 0; j < Width; j++)
-        //        {
-        //            if (CheckIfPartOfRowIsGreen(BigImagePixels, i, j, 70))
-        //            {
-        //                return new Point(i, j);
-        //            }
-        //        }
-        //    }
-        //    return new Point(-1, -1);
-        //}
+        public static double ColorDifferencePercentage(Color color1, Color color2)
+        {
+            int redDifference = Math.Abs(color1.R - color2.R);
+            int greenDifference = Math.Abs(color1.G - color2.G);
+            int blueDifference = Math.Abs(color1.B - color2.B);
 
-        //public static Point CheckIfImageIsWInRange(Color[,] NewScreenImage, int HStart, int HEnd, int WStart, int WEnd)
-        //{
-        //    //ImageAnalyzer.SaveImage("ThisIsMyImage.jpg", NewScreenImage, HStart, HEnd, WStart, WEnd);
+            double maxDifference = 255 * 3; // Maximum possible difference in RGB
+            double actualDifference = redDifference + greenDifference + blueDifference;
 
-        //    for (int i = HStart; i < HEnd; i++)
-        //    {
-        //        for (int j = WStart; j < WEnd; j++)
-        //        {
-        //            if (CheckIfImageIsW(NewScreenImage, i, j) == true)
-        //            {
-        //                return new Point(i, j);
-        //            }
-        //        }
-        //    }
-        //    return new Point(-1, -1);
+            return (actualDifference / maxDifference) * 100;
+        }
 
-        //}
+        public static Color[,] ClearDiffPixelsFromAvgColor(Color[,] image, Color averageColor, double thresholdPercentage)
+        {
+            for (int i = 0; i < image.GetLength(0); i++)
+            {
+                for (int j = 0; j < image.GetLength(1); j++)
+                {
+                    double difference = ColorDifferencePercentage(image[i, j], averageColor);
 
-        //public static bool CheckIfImageIsW(Color[,] NewScreenImage3, int HStart, int WStart)
-        //{
-        //    List<Color> WhitePixelsList = new List<Color>();
+                    if (difference < thresholdPercentage)
+                    {
+                        image[i, j] = Color.White;
+                    }
+                }
+            }
 
-        //    int MaxWhiteCounted = 0;
-        //    int MaxDarkCounted = 0;
-        //    try
-        //    {
+            return image;
+        }
 
-        //        WhitePixelsList.Add(NewScreenImage3[HStart, WStart]);
-        //        WhitePixelsList.Add(NewScreenImage3[HStart + 7, WStart + 3]);
-        //        WhitePixelsList.Add(NewScreenImage3[HStart + 2, WStart + 7]);
-        //        WhitePixelsList.Add(NewScreenImage3[HStart + 5, WStart + 2]);
-
-        //        WhitePixelsList.Add(NewScreenImage3[HStart + 4, WStart + 2]);
-        //        WhitePixelsList.Add(NewScreenImage3[HStart + 10, WStart + 10]);
-        //        WhitePixelsList.Add(NewScreenImage3[HStart + 5, WStart + 7]);
-        //        WhitePixelsList.Add(NewScreenImage3[HStart + 1, WStart + 14]);
-
-        //        MaxWhiteCounted = ImageAnalyzer.GetAmountOfWhitePixelsFromList(WhitePixelsList);
-
-        //    }
-        //    catch (Exception)
-        //    {
-        //    }
-        //    List<Color> DarkPixelsList = new List<Color>();
-        //    try
-        //    {
-
-        //        DarkPixelsList.Add(NewScreenImage3[HStart + 4, WStart + 4]);
-        //        DarkPixelsList.Add(NewScreenImage3[HStart + 3, WStart + 10]);
-
-        //        DarkPixelsList.Add(NewScreenImage3[HStart + 8, WStart + 14]);
-        //        DarkPixelsList.Add(NewScreenImage3[HStart + 8, WStart]);
-
-        //        DarkPixelsList.Add(NewScreenImage3[HStart + 11, WStart + 7]);
-
-        //        MaxDarkCounted = ImageAnalyzer.GetAmountOfDarkPixelsFromList(DarkPixelsList);
-
-        //    }
-        //    catch (Exception)
-        //    {
-        //    }
-        //    if (MaxWhiteCounted >= 8 && MaxDarkCounted >= 5)
-        //        return true;
-        //    return false;
-        //}
-
-        //public static bool CheckIfPixelIsRed(Color Pixel1)
-        //{
-        //    if (Pixel1.R >= 100 && Pixel1.R > Pixel1.B * 2 && Pixel1.R > Pixel1.G * 2)
-        //        return true;
-        //    return false;
-        //}
-        //public static bool CheckIfPixelsListIsWhite(List<Color> PixelsList)
-        //{
-        //    foreach (var Pixel in PixelsList)
-        //        if (CheckIfPixelIsWhite(Pixel) != true)
-        //            return false;
-        //    return true;
-        //}
-        //public static bool CheckIfPixelIsSand(Color Pixel1)
-        //{
-        //    if (Pixel1.R > 152 && Pixel1.R < 255 && Pixel1.G > 128 && Pixel1.G < 213 && Pixel1.B > 77 && Pixel1.B < 134)
-        //    {
-        //        double RDivG = (double)Pixel1.R / Pixel1.G;
-        //        double GDivB = (double)Pixel1.G / Pixel1.B;
-        //        if (GDivB <= 1.75 && GDivB >= 1.3 && RDivG <= 1.28 && RDivG >= 1.14)
-        //            return true;
-        //    }
-        //    return false;
-        //}
-        //public static bool CheckIfPixelIsWetSand(Color Pixel1)
-        //{
-        //    if (Pixel1.R > 93 && Pixel1.R < 156 && Pixel1.G > 83 && Pixel1.G < 127 && Pixel1.B > 56 && Pixel1.B < 79)
-        //    {
-        //        double RDivG = (double)Pixel1.R / Pixel1.G;
-        //        double GDivB = (double)Pixel1.G / Pixel1.B;
-        //        if (GDivB <= 1.3 && GDivB >= 1.05 && RDivG <= 1.7 && RDivG >= 1.3)
-        //            return true;
-        //    }
-        //    return false;
-        //}
-        //public static bool CheckIfPixelIsSea(Color Pixel1)
-        //{
-        //    if (Pixel1.R > 30 && Pixel1.R < 45 && Pixel1.G > 55 && Pixel1.G < 70 && Pixel1.B > 47 && Pixel1.B < 58)
-        //    {
-        //        //double RDivG = (double)Pixel1.R / Pixel1.G;
-        //        //double GDivB = (double)Pixel1.G / Pixel1.B;
-        //        //if (GDivB <= 1.3 && GDivB >= 1.05 && RDivG <= 1.7 && RDivG >= 1.3)
-        //        return true;
-        //    }
-        //    return false;
-        //}
-        //public static Point CheckIfDarkAndWhitePixelsAreMatchingInScreen(object Data)
-        //{
-        //    object[] DataObjects = (object[])Data;
-        //    Color[,] ThaScreenImage = (Color[,])DataObjects[0];
-        //    Color[,] Chest = (Color[,])DataObjects[1];
-
-        //    for (int i = 0; i < ThaScreenImage.GetLength(0) - Chest.GetLength(0) - 1; i++)
-        //    {
-        //        for (int j = 0; j < ThaScreenImage.GetLength(1) - Chest.GetLength(1) - 1; j++)
-        //        {
-        //            if (ImageAnalyzer.CheckIfDarkAndWhitePixelsAreMatchingInLocation(ThaScreenImage, Chest, i, j) == true)
-        //                return new Point(i, j);
-        //        }
-        //    }
-        //    return new Point(-1, -1);
-        //}
-        //public static int GetAmountOfDarkPixelsFromList(List<Color> PixelsList)
-        //{
-        //    int counter = 0;
-        //    foreach (var Pixel in PixelsList)
-        //        if (CheckIfPixelIsDark(Pixel) == true)
-        //            counter++;
-        //    return counter;
-        //}
-        //public static bool CheckIfPixelsListIsDark(List<Color> PixelsList)
-        //{
-        //    foreach (var Pixel in PixelsList)
-        //        if (CheckIfPixelIsDark(Pixel) != true)
-        //            return false;
-        //    return true;
-        //}
-
-
-        //public static int GetNumberChangesInViewBorders(Color[,] NewImagePixels, Color[,] OldImagePixels)
-        //{
-        //    int Hieght = NewImagePixels.GetLength(0);
-        //    int Width = NewImagePixels.GetLength(1);
-
-        //    int ChangesInViewBorders = 0;
-        //    for (int i = 50; i < Hieght; i++)
-        //        if (CheckIfPixelsAreSimilare(NewImagePixels[i, 1], OldImagePixels[i, 1]) == false)
-        //            ChangesInViewBorders++;
-
-        //    for (int j = 1; j < Width; j++)
-        //        if (CheckIfPixelsAreSimilare(NewImagePixels[50, j], OldImagePixels[50, j]) == false)
-        //            ChangesInViewBorders++;
-        //    return ChangesInViewBorders;
-        //}
+        public static void ClearPixels(Color[,] image, List<Color> colors, double thresholdPercentage)
+        {
+            for (int i = 0; i < image.GetLength(0); i++)
+            {
+                for (int j = 0; j < image.GetLength(1); j++)
+                {
+                    foreach (var color in colors)
+                    {
+                        double difference = ColorDifferencePercentage(image[i, j], color);
+                        if (difference < thresholdPercentage)
+                        {
+                            image[i, j] = Color.White;
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

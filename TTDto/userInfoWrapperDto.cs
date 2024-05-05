@@ -1,5 +1,4 @@
-﻿using TTDomain;
-
+﻿
 namespace TTDto
 {
     public class userInfoWrapperDto
