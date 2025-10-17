@@ -1,23 +1,22 @@
-﻿using OpenQA.Selenium.Chrome;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using SeleniumProj;
 using OpenQA.Selenium;
 using System.Text.RegularExpressions;
 using System.Collections.ObjectModel;
+using System.Globalization;
 
 namespace POEMods
 {
     public class Data
     {
         public static ModsList theModsList = GetAllWeaponModsToModList();
+
         public static ModsList GetAllWeaponModsToModList()
         {
             string MyJsonFromFile = Data.GetAllWeaponModsFromFile();
@@ -29,6 +28,7 @@ namespace POEMods
 
             return OneHandedWeaponMods;
         }
+
         public static void GetAllWeaponModsToFile()
         {
             ModsList FullModsList = new ModsList("http://poeaffix.net/1h-wand.html#/");
@@ -63,11 +63,13 @@ namespace POEMods
 
             return MyJsonFromFile;
         }
+
         public static void MakeaCopy()
         {
             SendKeys.SendWait("^(c)");
             Thread.Sleep(100);
         }
+
         public static string GetTextFromClipBoard()
         {
             return Clipboard.GetText();
@@ -831,6 +833,7 @@ namespace POEMods
                 return true;
             return false;
         }
+
         public int CountAttackSpeedMods()
         {
             int counter = 0;
@@ -839,12 +842,126 @@ namespace POEMods
                     counter++;
             return counter;
         }
+
         public bool IsHaveMoreThanOneAttackSpeedMod(int GGModsWanted)
         {
             if (CountAttackSpeedMods() >= GGModsWanted)
                 return true;
             return false;
         }
+
+        public int CountIncreasedPhysicalDamageMods()
+        {
+            int counter = 0;
+            foreach (var mod in this.Mods)
+                if (mod.FullMod.ToLower().Contains("increased physical damage")
+                    && !mod.FullMod.ToLower().Contains("accuracy"))
+                {
+                    int percentIndex = mod.FullMod.IndexOf('%');
+                    string numberString = mod.FullMod.Substring(0, percentIndex).Trim();
+                    Summary.Attack.PhysPerc = int.Parse(numberString, CultureInfo.InvariantCulture);
+                    counter++;
+                }
+
+            return counter;
+        }
+
+        public int CountIncreasedPhysicalAndAccuracyMods()
+        {
+            int counter = 0;
+            for (int i = 1; i < this.Mods.Count; i++)
+            {
+                if (this.Mods[i-1].FullMod.ToLower().Contains("increased physical damage")
+                    && this.Mods[i].FullMod.ToLower().Contains("accuracy"))
+                {
+                    int percentIndex = this.Mods[i-1].FullMod.IndexOf('%');
+                    string numberString = this.Mods[i-1].FullMod.Substring(0, percentIndex).Trim();
+                    Summary.Attack.PhysPerc = int.Parse(numberString, CultureInfo.InvariantCulture);
+                    counter++;
+                }
+            }
+
+            return counter;
+        }
+
+        public bool IsHaveIncreasedPhysicalDamage(int GGModsWanted)
+        {
+            if (CountIncreasedPhysicalDamageMods() >= GGModsWanted)
+            {
+                if (this.Summary.Attack.PhysPerc > 100)
+                    return true;
+            }
+            return false;
+        }
+
+        public bool IsHaveAddPhysicalDamage(int GGModsWanted)
+        {
+            if (CountAddPhysicalDamageMods() >= GGModsWanted)
+            {
+                if (this.Summary.Attack.PhysFlat.MinValue > 20)
+                    return true;
+            }
+            return false;
+        }
+
+        public bool IsHaveIncreasedPhysicalAndAccuracy(int GGModsWanted)
+        {
+            if (CountIncreasedPhysicalAndAccuracyMods() >= GGModsWanted)
+            {
+                if (this.Summary.Attack.PhysPerc > 25)
+                    return true;
+            }
+
+            return false;
+        }
+
+        private int CountAddPhysicalDamageMods()
+        {
+            int counter = 0;
+            foreach (var mod in this.Mods)
+                if (mod.FullMod.ToLower().Contains("physical damage") && !mod.FullMod.ToLower().Contains("%"))
+                {
+                    var dmgs = ExtractNumbers(mod.FullMod);
+                    this.Summary.Attack.PhysFlat.MinValue = dmgs[0];
+                    this.Summary.Attack.PhysFlat.MaxValue = dmgs[1];
+                    counter++;
+                }
+            return counter;
+        }
+
+        static int[] ExtractNumbers(string input)
+        {
+            //var regex = new Regex(@"\d+");
+            //var matches = regex.Matches(input);
+            //return matches.Select(match => int.Parse(match.Value)).ToArray();
+
+            var numbers = new List<int>();
+            var currentNumber = string.Empty;
+
+            foreach (char c in input)
+            {
+                if (char.IsDigit(c))
+                {
+                    currentNumber += c;
+                }
+                else
+                {
+                    if (!string.IsNullOrEmpty(currentNumber))
+                    {
+                        numbers.Add(int.Parse(currentNumber, CultureInfo.InvariantCulture));
+                        currentNumber = string.Empty;
+                    }
+                }
+            }
+
+            if (!string.IsNullOrEmpty(currentNumber))
+            {
+                numbers.Add(int.Parse(currentNumber, CultureInfo.InvariantCulture));
+            }
+
+            return numbers.ToArray();
+        }
+
         public int CountCastSpeedMods()
         {
             int counter = 0;
@@ -1031,7 +1148,7 @@ namespace POEMods
                 affixTypes.Add(afixType);
                 modsaffixTypes.Add(afixType.Contains("P") ? "Prefix" : "Suffix");
             }
-            
+
             return modText;
         }
     }
@@ -1042,6 +1159,7 @@ namespace POEMods
         public bool IsImlisitLGOH;
         public string Rarity = "unkown";
     }
+
     public class ItemSummary
     {
         public Resistance Resistances = new Resistance();

@@ -57,9 +57,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Chaos.cs" />
+    <Compile Include="InventorySet.cs" />
+    <Compile Include="CraftActions.cs" />
+    <Compile Include="Other\Chaos.cs" />
     <Compile Include="AutoTrade.cs" />
-    <Compile Include="CraftingItems.cs" />
+    <Compile Include="CraftingItem.cs" />
+    <Compile Include="Other\CraftingItems.cs" />
     <Compile Include="IOrbs.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

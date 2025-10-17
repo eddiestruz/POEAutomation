@@ -86,8 +86,13 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="InputProvider.cs" />
+    <Compile Include="KeyBoardCodes.cs" />
+    <Compile Include="KeysPressing - Bckp.cs" />
+    <Compile Include="KeysActions.cs" />
+    <Compile Include="KeysPressingBase.cs" />
     <Compile Include="KeysPressing.cs" />
     <Compile Include="MouseActions.cs" />
+    <Compile Include="MouseListenenr.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

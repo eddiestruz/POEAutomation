@@ -15,7 +15,7 @@ namespace SeleniumProj.ChromeDomain
         protected IWebDriver m_WebDriver;
         public ChromeOptions m_ChromeOptions;
         protected static WebDriverFactory m_WebDriverFactory;
-        protected int m_DriverIndexer = 1;
+        public int m_DriverIndexer = 1;
 
         protected string m_ChromUserData = @"C:\Users\Eddie\AppData\Local\Google\Chrome\User Data";
         protected string m_ChromAppData = @"C:\Users\Eddie\AppData\Local\Google\Chrome\User Data\FPProj\Driver1";
@@ -136,6 +136,7 @@ namespace SeleniumProj.ChromeDomain
 
         public void CreateWebDriver()
         {
+            m_WebDriverFactory.m_DriversCounter = 1;
             m_WebDriver = m_WebDriverFactory.CreateWebDriver(m_DriverIndexer);
             m_DriverIndexer++;
         }

@@ -1,13 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace ImageProcessing
 {
@@ -140,6 +137,31 @@ namespace ImageProcessing
                 return true;
             return false;
         }
+
+        public static double GetPixelBrightness(Color Pixel1)
+        {
+            return (double)(Pixel1.G + Pixel1.B + Pixel1.R) / (3 * 255);
+        }
+
+        public static Color AdjustPixelBrightness(Color sourceColor, double currentBrightness, double targetBrightness)
+        {
+            if (currentBrightness == 0)
+                currentBrightness = 0.0001;
+            double brightnessRatio = targetBrightness / currentBrightness;
+
+            byte r = Clamp((int)(sourceColor.R * brightnessRatio), 0, 255);
+            byte g = Clamp((int)(sourceColor.G * brightnessRatio), 0, 255);
+            byte b = Clamp((int)(sourceColor.B * brightnessRatio), 0, 255);
+            return Color.FromArgb(sourceColor.A, r, g, b);
+        }
+
+        public static byte Clamp(int value, int min, int max)
+        {
+            if (value < min) return (byte)min;
+            if (value > max) return (byte)max;
+            return (byte)value;
+        }
+
         public static bool CheckIfPartOfRowIsGolden(Color[,] BigImagePixels, int H, int W, int WantedRezef)
         {
 
@@ -422,6 +444,18 @@ namespace ImageProcessing
                 return 0;
             return Matches / Counter;
         }
+
+        public static void PaintImageInColor(Color[,] Image, Color color)
+        {
+            for (int i = 0; i < Image.GetLength(0); i++)
+            {
+                for (int j = 0; j < Image.GetLength(1); j++)
+                {
+                    Image[i, j] = color;
+                }
+            }
+        }
+
         public static Point FindImageInImageMatchPercent(Color[,] ImagePixels, Color[,] SmallerImage)
         {
             return FindImageInImageMatchPercent(ImagePixels, SmallerImage, 0, ImagePixels.GetLength(1), 0, ImagePixels.GetLength(0));
@@ -455,6 +489,7 @@ namespace ImageProcessing
             }
             return Location;
         }
+
         public static bool FindLoadingScreenMatchPercent(Color[,] ImagePixels, Color[,] SmallerImage)
         {
             //row 792 c 747
@@ -604,9 +639,9 @@ namespace ImageProcessing
             }
             return true;
         }
+
         public static Point FindSimilareImageInSampledImage(Color[,] ImagePixels, Color[,] SampledImage)
         {
-
             int Hieght = ImagePixels.GetLength(0) - SampledImage.GetLength(0);
             int Width = ImagePixels.GetLength(1) - SampledImage.GetLength(1);
 
@@ -659,20 +694,20 @@ namespace ImageProcessing
             return NewColoredImage;
         }
 
-        public static Color[,] GetImage(System.Drawing.Image Image)
+        public static Color[,] GetImage(Image Image)
         {
-            Bitmap BtmImage = ConvertToFormat(Image, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            Bitmap BtmImage = ConvertToFormat(Image, PixelFormat.Format32bppArgb);
             Image.Dispose();
-            Color[,] NewColoredImage = ImageAnalyzer.GetPixels(BtmImage);
+            Color[,] NewColoredImage = GetPixels(BtmImage);
             BtmImage.Dispose();
             return NewColoredImage;
         }
 
         public static Color[,] GetImage(System.Drawing.Image Image, int WidthS, int WidthE, int HieghtS, int HieghtE)
         {
-            Bitmap BtmImage = ConvertToFormat(Image, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            Bitmap BtmImage = ConvertToFormat(Image, PixelFormat.Format32bppArgb);
             Image.Dispose();
-            Color[,] NewColoredImage = ImageAnalyzer.GetPixels(BtmImage, WidthS, WidthE, HieghtS, HieghtE);
+            Color[,] NewColoredImage = GetPixels(BtmImage, WidthS, WidthE, HieghtS, HieghtE);
             BtmImage.Dispose();
             return NewColoredImage;
         }
@@ -694,7 +729,7 @@ namespace ImageProcessing
             return NewImage;
         }
 
-        private static Bitmap ConvertToFormat(System.Drawing.Image image, PixelFormat format)
+        private static Bitmap ConvertToFormat(Image image, PixelFormat format)
         {
             Bitmap copy = new Bitmap(image.Width, image.Height, format);
             int count = 0;
@@ -850,6 +885,18 @@ namespace ImageProcessing
             double actualDifference = redDifference + greenDifference + blueDifference;
 
             return (actualDifference / maxDifference) * 100;
+        }
+
+        public static bool IsColorBrighter(Color color1, Color color2)
+        {
+            int brightnessDiff = color1.R + color1.G + color1.B - color2.R - color2.G - color2.B;
+
+            return brightnessDiff > 0;
+        }
+
+        public static Color DeemColor(Color color, double percent)
+        {
+            return Color.FromArgb(255, (int)(color.R * percent), (int)(color.G), (int)(color.B));
         }
 
         public static Color[,] ClearDiffPixelsFromAvgColor(Color[,] image, Color averageColor, double thresholdPercentage)

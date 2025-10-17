@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 
 namespace LennyDaily
@@ -1029,15 +1030,15 @@ namespace LennyDaily
             OEM_CLEAR = 0,
         }
 
-        /// <summary>
-        /// Define HARDWAREINPUT struct
-        /// </summary>
-        [StructLayout(LayoutKind.Sequential)]
-        internal struct HARDWAREINPUT
-        {
-            internal int uMsg;
-            internal short wParamL;
-            internal short wParamH;
-        }
+    /// <summary>
+    /// Define HARDWAREINPUT struct
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct HARDWAREINPUT
+    {
+        internal int uMsg;
+        internal short wParamL;
+        internal short wParamH;
     }
+}
 }

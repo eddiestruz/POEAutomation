@@ -113,7 +113,7 @@
     <Compile Include="ImagesConfig\ConfigurationResolutionFactory.cs" />
     <Compile Include="ScreenCaptureExtention\GDI32.cs" />
     <Compile Include="ImageAnalyzer.cs" />
-    <Compile Include="ImageFinder - Copy.cs" />
+    <Compile Include="ImageFinderIgnoreBlack.cs" />
     <Compile Include="Interfaces\IWaitForImageAndClick.cs" />
     <Compile Include="Interfaces\WaitForImageAndClickIngoreBlack.cs" />
     <Compile Include="Interfaces\WaitForImageAndClick.cs" />

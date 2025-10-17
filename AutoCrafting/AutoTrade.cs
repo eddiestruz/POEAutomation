@@ -53,6 +53,7 @@ namespace ORBS
 
             m_Logger = logger;
         }
+
         public void SplitOrbFromPointToPoint(OrbVisual OrgOrb, Point SplitToLocation, int SplitAmount)
         {
             Logistic.Handlers.ItemHandle.SplitItemusingShiftKey(OrgOrb.LocationPoint, SplitToLocation, SplitAmount);
@@ -380,6 +381,7 @@ namespace ORBS
             }
             Thread.Sleep(1000);
         }
+
         public void ClearChaosList()
         {
             OrbsInInventory.Clear();
