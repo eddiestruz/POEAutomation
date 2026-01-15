@@ -37,5 +37,6 @@ namespace PhotoEditor.Abstraction
         void GetBackObjOrgPart();
 
         void UpdatePixels();
+        void BringToFront();
     }
 }

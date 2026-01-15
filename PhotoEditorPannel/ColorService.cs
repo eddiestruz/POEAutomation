@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
 using System.Windows.Forms;
 
 namespace PhotoEditor
@@ -65,6 +67,82 @@ namespace PhotoEditor
             }
         }
 
+        public Color[,] RotatePerspectiveVertical(Color[,] src, float angleDegrees)
+        {
+            int h = src.GetLength(0);
+            int w = src.GetLength(1);
+
+            Color[,] dst = new Color[h, w];
+
+            float angleRad = angleDegrees * (float)Math.PI / 180f;
+
+            for (int y = 0; y < h; y++)
+            {
+                // 0..1 (top to bottom)
+                float v = (float)y / (h - 1);
+
+                // -1..1 (centered)
+                float ny = (v - 0.5f) * 2f;
+
+                // perspective factor
+                float scale = 1f + ny * (float)Math.Tan(angleRad);
+
+                // הגנה מקריסה
+                scale = Math.Max(0.3f, scale);
+
+                for (int x = 0; x < w; x++)
+                {
+                    // center X
+                    float cx = x - w / 2f;
+
+                    // inverse mapping
+                    float srcXf = cx / scale + w / 2f;
+                    int srcX = (int)srcXf;
+
+                    if (srcX >= 0 && srcX < w)
+                        dst[y, x] = src[y, srcX];
+                    else
+                        dst[y, x] = Color.Transparent;
+                }
+            }
+
+            return dst;
+        }
+
+        public Color[,] RotatePerspectiveHorizontal(Color[,] src, float angleDegrees)
+        {
+            int h = src.GetLength(0);
+            int w = src.GetLength(1);
+
+            Color[,] dst = new Color[h, w];
+
+            float angleRad = angleDegrees * (float)Math.PI / 180f;
+
+            for (int x = 0; x < w; x++)
+            {
+                float u = (float)x / (w - 1);
+                float nx = (u - 0.5f) * 2f;
+
+                float scale = 1f + nx * (float)Math.Tan(angleRad);
+                scale = Math.Max(0.3f, scale);
+
+                for (int y = 0; y < h; y++)
+                {
+                    float cy = y - h / 2f;
+                    float srcYf = cy / scale + h / 2f;
+                    int srcY = (int)srcYf;
+
+                    if (srcY >= 0 && srcY < h)
+                        dst[y, x] = src[srcY, x];
+                    else
+                        dst[y, x] = Color.Transparent;
+                }
+            }
+
+            return dst;
+        }
+
+
         internal void ClearPixels(List<Color> colors, double pixelDiff, Dictionary<int, SelectedRow> selectedRows)
         {
             foreach (KeyValuePair<int, SelectedRow> row in selectedRows)
@@ -92,25 +170,80 @@ namespace PhotoEditor
 
         internal void SetOjectOnImage(int colStart, int rowStart, int treshold)
         {
-            if (imageObject.ImagePixels != null)
-            {
-                for (int i = 0; i < imageObject.ImagePixels.GetLength(0) && i + rowStart < imagePixels.GetLength(0); i++)
-                {
-                    for (int j = 0; j < imageObject.ImagePixels.GetLength(1) && j + colStart < imagePixels.GetLength(1); j++)
-                    {
-                        if (i < imagePixels.GetLength(0) + rowStart && j < imagePixels.GetLength(1) + colStart)
-                        {
-                            if (j + colStart >= 0)
-                            {
+            if (imageObject.ImagePixels == null)
+                return;
 
-                                double diff = ImageAnalyzer.ColorDifferencePercentage(imageObject.ImagePixels[i, j], Color.White);
-                                if (diff > treshold)
-                                    imagePixels[i + rowStart, j + colStart] = imageObject.ImagePixels[i, j];
-                            }
-                        }
-                    }
+            int srcH = imageObject.ImagePixels.GetLength(0);
+            int srcW = imageObject.ImagePixels.GetLength(1);
+
+            int dstH = imagePixels.GetLength(0);
+            int dstW = imagePixels.GetLength(1);
+
+            for (int y = 0; y < srcH; y++)
+            {
+                int dstY = y + rowStart;
+                if (dstY < 0 || dstY >= dstH)
+                    continue;
+
+                for (int x = 0; x < srcW; x++)
+                {
+                    int dstX = x + colStart;
+                    if (dstX < 0 || dstX >= dstW)
+                        continue;
+
+                    Color src = imageObject.ImagePixels[y, x];
+                    if (src.A == 0)
+                        continue;
+
+                    src = DeWhite(src);
+
+                    Color dst = imagePixels[dstY, dstX];
+                    imagePixels[dstY, dstX] = AlphaBlend(dst, src, 0.85f);
                 }
             }
+        }
+
+        Color AlphaBlend(Color bg, Color fg, float weight)
+        {
+            weight = Clamp(weight, 0f, 1f);
+
+            float a = fg.A / 255f;          // REAL alpha (unchanged)
+            float w = weight;               // perceptual weight
+            float inv = 1f - a;
+
+            byte r = (byte)(fg.R * w * a + bg.R * inv);
+            byte g = (byte)(fg.G * w * a + bg.G * inv);
+            byte b = (byte)(fg.B * w * a + bg.B * inv);
+
+            return Color.FromArgb(255, r, g, b); // stay opaque
+        }
+
+        private float Clamp(float value, float min, float max)
+        {
+            if (value < min) return min;
+            if (value > max) return max;
+            return value;
+        }
+
+        private static Color DeWhite(Color c)
+        {
+            if (c.A == 255 || c.A == 0)
+                return c;
+
+            float a = c.A / 255f;
+
+            byte r = ClampToByte((c.R - 255 * (1 - a)) / a);
+            byte g = ClampToByte((c.G - 255 * (1 - a)) / a);
+            byte b = ClampToByte((c.B - 255 * (1 - a)) / a);
+
+            return Color.FromArgb(c.A, r, g, b);
+        }
+
+        private static byte ClampToByte(float v)
+        {
+            if (v < 0f) return 0;
+            if (v > 255f) return 255;
+            return (byte)v;
         }
 
         internal void SetOjectOnImageMagic(int colStart, int rowStart, int treshold)
@@ -241,7 +374,11 @@ namespace PhotoEditor
         public Bitmap ResizeAndFitImageToPanelScreen(string path)
         {
             var originalImage = new Bitmap(path);
+            return ResizeAndFitImageToPanelScreen(originalImage);
+        }
 
+        public Bitmap ResizeAndFitImageToPanelScreen(Bitmap originalImage)
+        {
             int newWidth, newHeight, startX, startY;
 
             double ratioX = (double)ScreenTargetWidth / originalImage.Width;
@@ -346,5 +483,78 @@ namespace PhotoEditor
                 }
             }
         }
+
+        public Color[,] ResizeImagePixels(Color[,] source, double sizeMultiplier)
+        {
+            if (source == null)
+                throw new ArgumentNullException(nameof(source));
+            if (sizeMultiplier <= 0)
+                throw new ArgumentException("sizeMultiplier must be > 0");
+
+            int srcHeight = source.GetLength(0);
+            int srcWidth = source.GetLength(1);
+
+            int dstHeight = Math.Max(1, (int)Math.Round(srcHeight * sizeMultiplier));
+            int dstWidth = Math.Max(1, (int)Math.Round(srcWidth * sizeMultiplier));
+
+            var result = new Color[dstHeight, dstWidth];
+
+            for (int y = 0; y < dstHeight; y++)
+            {
+                int srcY = Math.Min(
+                    (int)(y / sizeMultiplier),
+                    srcHeight - 1);
+
+                for (int x = 0; x < dstWidth; x++)
+                {
+                    int srcX = Math.Min(
+                        (int)(x / sizeMultiplier),
+                        srcWidth - 1);
+
+                    result[y, x] = source[srcY, srcX];
+                }
+            }
+
+            return result;
+        }
+
+        public Bitmap CreateBitmapFromPixels(Color[,] pixels)
+        {
+            if (pixels == null)
+                throw new ArgumentNullException(nameof(pixels));
+
+            int height = pixels.GetLength(0);
+            int width = pixels.GetLength(1);
+
+            var bmp = new Bitmap(width, height, PixelFormat.Format32bppArgb);
+
+            var rect = new Rectangle(0, 0, width, height);
+            var data = bmp.LockBits(rect, ImageLockMode.WriteOnly, bmp.PixelFormat);
+
+            unsafe
+            {
+                byte* ptr = (byte*)data.Scan0;
+
+                for (int y = 0; y < height; y++)
+                {
+                    byte* row = ptr + (y * data.Stride);
+
+                    for (int x = 0; x < width; x++)
+                    {
+                        Color c = pixels[y, x];
+
+                        int i = x * 4;
+                        row[i + 0] = c.B;
+                        row[i + 1] = c.G;
+                        row[i + 2] = c.R;
+                        row[i + 3] = c.A;
+                    }
+                }
+            }
+
+            bmp.UnlockBits(data);
+            return bmp;
+        }
+
     }
 }

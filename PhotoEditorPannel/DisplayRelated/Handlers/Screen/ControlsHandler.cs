@@ -12,6 +12,8 @@ namespace PhotoEditor
         public Button btnLoadImage;
         public Button btnLoadObjectImage;
         public Button btnClear;
+        public Button btnBringToFront;
+
         public Button btnSaveImage;
         public Button GetBackOrgPart;
         public Button GetBackObjOrgPart;
@@ -20,8 +22,10 @@ namespace PhotoEditor
         public Button btnUndo;
         public Button btnContrastSmoother;
         public Button btnContrastChanger;
+        public Button btnRotateChanger;
 
         public Button BtnSetZoom;
+        public Button BtnRotate;
 
         public ControlCollection Controls;
 
@@ -49,35 +53,42 @@ namespace PhotoEditor
             AcceptBtn = new Button();
             RejectBtn = new Button();
 
-            int xPoss = 50;
-            btnLoadImage = AddControl(btnLoadImage, xPoss, 960, new Size(100, 30), "Load Image");
+            int xPoss = 30;
+            int yPoss = 942;
+            int yPoss2ndRow = 982;
+
+            btnLoadImage = AddControl(btnLoadImage, xPoss, yPoss, new Size(100, 30), "Load Image");
+            BtnRotate = AddControl(BtnRotate, xPoss, yPoss2ndRow, new Size(100, 30), "Rotate Image");
+            
+            xPoss += 110;
+            btnLoadObjectImage = AddControl(btnLoadObjectImage, xPoss, yPoss, new Size(100, 30), "Load Object");
 
             xPoss += 110;
-            btnLoadObjectImage = AddControl(btnLoadObjectImage, xPoss, 960, new Size(100, 30), "Load Object");
+            btnSaveImage = AddControl(btnSaveImage, xPoss, yPoss, new Size(100, 30), "Save Image");
 
             xPoss += 110;
-            btnSaveImage = AddControl(btnSaveImage, xPoss, 960, new Size(100, 30), "Save Image");
+            BtnSetZoom = AddControl(BtnSetZoom, xPoss, yPoss, new Size(100, 30), "Set Max Zoom");
 
             xPoss += 110;
-            BtnSetZoom = AddControl(BtnSetZoom, xPoss, 960, new Size(100, 30), "Set Max Zoom");
+            MousePoss = AddControl(MousePoss, xPoss, yPoss+10, new Size(220, 30), string.Empty);
 
-            xPoss += 110;
-            MousePoss = AddControl(MousePoss, xPoss, 970, new Size(300, 30), string.Empty);
-
-            xPoss = 900;
-            btnClear = AddControl(btnClear, xPoss, 960, new Size(150, 30), "Clear Selected");
+            xPoss = 740;
+            btnBringToFront = AddControl(btnBringToFront, xPoss, yPoss, new Size(150, 30), "Bring To Front");
 
             xPoss += 160;
-            GetBackOrgPart = AddControl(GetBackOrgPart, xPoss, 960, new Size(150, 30), "Get Back Original");
+            btnClear = AddControl(btnClear, xPoss, yPoss, new Size(150, 30), "Clear Selected");
             xPoss += 160;
-            GetBackObjOrgPart = AddControl(GetBackObjOrgPart, xPoss, 960, new Size(150, 30), "Get Back Org Obj");
+            GetBackOrgPart = AddControl(GetBackOrgPart, xPoss, yPoss, new Size(150, 30), "Get Back Original");
             xPoss += 160;
-            btnUndo = AddControl(btnUndo, xPoss, 960, new Size(150, 30), "Undo");
+            GetBackObjOrgPart = AddControl(GetBackObjOrgPart, xPoss, yPoss, new Size(150, 30), "Get Back Org Obj");
             xPoss += 160;
-            btnContrastSmoother = AddControl(btnContrastSmoother, xPoss, 960, new Size(150, 30), "Smooth");
+            btnUndo = AddControl(btnUndo, xPoss, yPoss, new Size(150, 30), "Undo");
             xPoss += 160;
-            btnContrastChanger = AddControl(btnContrastChanger, xPoss, 960, new Size(150, 30), "Contrast");
-
+            btnContrastSmoother = AddControl(btnContrastSmoother, xPoss, yPoss, new Size(150, 30), "Smooth");
+            xPoss += 160;
+            btnContrastChanger = AddControl(btnContrastChanger, xPoss, yPoss, new Size(150, 30), "Contrast");
+            btnRotateChanger = AddControl(btnRotateChanger, xPoss, yPoss, new Size(150, 30), "Rotate");
+            
             //Panel
             xPoss = 1700;
             AcceptBtn = AddControl(AcceptBtn, xPoss, 30, new Size(50, 30), "V");

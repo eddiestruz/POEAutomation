@@ -24,7 +24,7 @@ namespace PhotoEditor
         {
             using (OpenFileDialog openFileDialog = new OpenFileDialog())
             {
-                openFileDialog.Filter = "Image Files(*.jpg;*.jpeg;*.gif;*.bmp;*.png)|*.jpg;*.jpeg;*.gif;*.bmp;*.png";
+                //openFileDialog.Filter = "Image Files(*.jpg;*.jpeg;*.gif;*.bmp;*.png)|*.jpg;*.jpeg;*.gif;*.bmp;*.png";
                 openFileDialog.Title = "Select an Image";
 
                 if (openFileDialog.ShowDialog() == DialogResult.OK)
@@ -38,7 +38,7 @@ namespace PhotoEditor
         public void LoadImageObjectDialog()
         {
             OpenFileDialog dialog = new OpenFileDialog();
-            dialog.Filter = "Image Files(*.BMP;*.JPG;*.GIF;*.PNG)|*.BMP;*.JPG;*.GIF;*.PNG|All files (*.*)|*.*";
+            //dialog.Filter = "Image Files(*.BMP;*.JPG;*.GIF;*.PNG)|*.BMP;*.JPG;*.GIF;*.PNG|All files (*.*)|*.*";
 
             if (dialog.ShowDialog() == DialogResult.OK)
             {
@@ -62,7 +62,9 @@ namespace PhotoEditor
             int originalWidth = (int)(ScreenHandler.backBuffer.Width / zoom);
             int originalHeight = (int)(ScreenHandler.backBuffer.Height / zoom);
 
-            using (var bitmap = new Bitmap(originalWidth, originalHeight))
+            var h = colorService.imagePixels.GetLength(0);
+            var w = colorService.imagePixels.GetLength(1);
+            using (var bitmap = new Bitmap(w, h))
             using (var g = Graphics.FromImage(bitmap))
             {
                 //g.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceOver;
@@ -128,6 +130,11 @@ namespace PhotoEditor
         public void LoadImage(string filepath)
         {
             colorService.LoadImage(filepath);
+            RefreshScreen();
+        }
+
+        public void RefreshScreen()
+        {
             ScreenHandler.SetImage(colorService.image);
             ScreenHandler.SetupBackBuffer();
             ScreenHandler.SetZoom();

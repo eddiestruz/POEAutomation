@@ -64,5 +64,6 @@ namespace PhotoEditor.Abstraction
 
         public abstract void UpdatePixels();
         public abstract void SetSelectedColor(Point point);
+        public abstract void BringToFront();
     }
 }

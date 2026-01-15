@@ -219,5 +219,19 @@ namespace PhotoEditor.Abstraction
                 }
             }
         }
+
+        public override void BringToFront()
+        {
+            pointsSelection.MakeSelectedPointFullImage();
+
+
+            var selectedRows = pointsSelection.InitSelectedRowsOnClear(pointsSelection.SelectedPoint);
+
+            pointsSelection.GetBackOrgPart(selectedRows);
+
+            colorService.DisposeImage();
+
+            colorsSelection.SelectedColors = new List<Color>();
+        }
     }
 }

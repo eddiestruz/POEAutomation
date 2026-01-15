@@ -1,4 +1,5 @@
 ﻿using PhotoEditor.Abstraction;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -198,6 +199,11 @@ namespace PhotoEditor
             rejectbtn.Visible = true;
 
             MessageBox.Show($"Drawing, Color selected: {clickedLabel.BackColor}");
+        }
+
+        public void HideMenu(Form form)
+        {
+            ClearColorPanels(form);
         }
     }
 }

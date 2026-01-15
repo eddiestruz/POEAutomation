@@ -817,7 +817,11 @@ namespace ImageProcessing
                 byte R = row[(x * 4) + 2];
                 byte A = row[(x * 4) + 3];
 
-                return Color.FromArgb(255, R, G, B);
+                byte a = 255;
+                if (R > 250 && G > 250 && B > 250) 
+                    a = 0;
+
+                return Color.FromArgb(A, R, G, B);
             }
         }
 

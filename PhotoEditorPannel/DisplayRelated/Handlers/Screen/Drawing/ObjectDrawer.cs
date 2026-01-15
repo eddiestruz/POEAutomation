@@ -104,6 +104,11 @@ namespace PhotoEditor
 
         private void ClearDrawingLayer()
         {
+            if (DrawingLayer == null)
+            {
+                DrawingLayer = new Bitmap(1680, 1020);
+            }
+
             using (Graphics g = Graphics.FromImage(DrawingLayer))
             {
                 g.Clear(Color.Transparent);

@@ -4,6 +4,7 @@ using PhotoEditor.Abstraction;
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace PhotoEditorPannel
 {
@@ -15,7 +16,8 @@ namespace PhotoEditorPannel
 
         protected ColorsPanelHandler colorsPanelHandler;
         protected ContrastHandler contrastHandler;
-
+        protected ObjectSizeHandler objectSizeHandler;
+        protected CilinderRotateHandler cilinderRotateHandler;
         protected ColorService colorService;
         protected ScreenHandler ScreenHandler;
 
@@ -47,6 +49,8 @@ namespace PhotoEditorPannel
             action = new ClearSpecificColor(colorService, ScreenHandler.ScreenZoomTranslator.ScreenTargetWidth, ScreenHandler.ScreenZoomTranslator.ScreenTargetHeight);
             colorsPanelHandler = new ColorsPanelHandler(action);
             contrastHandler = new ContrastHandler(ScreenHandler, colorService, action);
+            cilinderRotateHandler = new CilinderRotateHandler(ScreenHandler, colorService, action);
+            objectSizeHandler = new ObjectSizeHandler(ScreenHandler, colorService, action);
             fileService = new FileService(ScreenHandler, colorService, action);
         }
 
@@ -54,9 +58,13 @@ namespace PhotoEditorPannel
         {
             ScreenHandler.Controls.btnLoadImage.Click += BtnLoadImage_Click;
             ScreenHandler.Controls.BtnSetZoom.Click += BtnSetZoom_Click;
+            ScreenHandler.Controls.BtnRotate.Click += BtnRotate_Click;
+
             ScreenHandler.Controls.btnLoadObjectImage.Click += BtnLoadObjectImage_Click;
             ScreenHandler.Controls.btnSaveImage.Click += BtnSaveImage_Click;
             ScreenHandler.Controls.btnClear.Click += ClearArea_Click;
+            ScreenHandler.Controls.btnBringToFront.Click += BringToFront_Click;
+
             ScreenHandler.Controls.GetBackOrgPart.Click += GetBackOrgPart_Click;
             ScreenHandler.Controls.GetBackObjOrgPart.Click += GetBackObjOrgPart_Click;
 
@@ -65,6 +73,7 @@ namespace PhotoEditorPannel
             ScreenHandler.Controls.btnUndo.Click += Undo_Click;
             ScreenHandler.Controls.btnContrastSmoother.Click += Smoother_Click;
             ScreenHandler.Controls.btnContrastChanger.Click += Contrast_Click;
+
 
             ScreenHandler.Controls.Screen.MouseDown += Editor_MouseDown;
             ScreenHandler.Controls.Screen.MouseMove += Editor_MouseMove;
@@ -90,22 +99,38 @@ namespace PhotoEditorPannel
             }
         }
 
+        private void BtnRotate_Click(object sender, EventArgs e)
+        {
+            cilinderRotateHandler.DisplayMenu(this, ScreenHandler.Controls.AcceptBtn, ScreenHandler.Controls.RejectBtn);
+
+            //colorService.imagePixels = colorService.RotatePerspectiveVertical(colorService.imagePixels, 85f);
+            //colorService.image = colorService.CreateBitmapFromPixels(colorService.imagePixels);
+
+            //fileService.RefreshScreen();
+        }
+
         private void Smoother_Click(object sender, EventArgs e)
         {
             contrastHandler.HideMenu();
+            cilinderRotateHandler.HideMenu();
+            objectSizeHandler.HideMenu();
+
             colorService.MakeSmoother();
         }
 
         private void Contrast_Click(object sender, EventArgs e)
         {
             contrastHandler.DisplayMenu(this, ScreenHandler.Controls.AcceptBtn, ScreenHandler.Controls.RejectBtn);
+            cilinderRotateHandler.HideMenu();
+            objectSizeHandler.HideMenu();
+            colorsPanelHandler.HideMenu(this);
         }
-
-      
 
         protected void ClearArea_Click(object sender, EventArgs e)
         {
             contrastHandler.HideMenu();
+            cilinderRotateHandler.HideMenu();
+            objectSizeHandler.HideMenu();
 
             action.Clear();
             colorsPanelHandler.DisplayColorSquares(this, ScreenHandler.Controls.AcceptBtn, ScreenHandler.Controls.RejectBtn);
@@ -113,9 +138,23 @@ namespace PhotoEditorPannel
             fileService.LoadImage($@"{colorService.persistingPath}\ImgAfter.jpg");
         }
 
+        protected void BringToFront_Click(object sender, EventArgs e)
+        {
+            contrastHandler.HideMenu();
+            cilinderRotateHandler.HideMenu();
+            objectSizeHandler.HideMenu();
+
+            action.BringToFront();
+
+
+            fileService.LoadImage($@"{colorService.persistingPath}\ImgAfter.jpg");
+        }
+
         protected void GetBackOrgPart_Click(object sender, EventArgs e)
         {
             contrastHandler.HideMenu();
+            cilinderRotateHandler.HideMenu();
+            objectSizeHandler.HideMenu();
 
             action.GetBackOrgPart();
             fileService.LoadImage($@"{colorService.persistingPath}\ImgAfter.jpg");
@@ -124,6 +163,8 @@ namespace PhotoEditorPannel
         protected void GetBackObjOrgPart_Click(object sender, EventArgs e)
         {
             contrastHandler.HideMenu();
+            cilinderRotateHandler.HideMenu();
+            objectSizeHandler.HideMenu();
 
             action.GetBackObjOrgPart();
             fileService.LoadImage($@"{colorService.persistingPath}\ImgAfter.jpg");
@@ -163,7 +204,6 @@ namespace PhotoEditorPannel
         {
             action.RestartPoints();
             action.IsDrawingModActive = false;
-
             fileService.ReloadBackupImage();
         }
 
@@ -296,6 +336,8 @@ namespace PhotoEditorPannel
             if (e.Button == MouseButtons.Right)
             {
                 contrastHandler.HideMenu();
+                cilinderRotateHandler.HideMenu();
+                objectSizeHandler.HideMenu();
 
                 var endPoint = ScreenHandler.ScreenZoomTranslator.TranslateScreenToScreenCoordinatesZoom(e.Location);
                 action.FinalizeColorSelection(startPoint, endPoint);
@@ -321,6 +363,8 @@ namespace PhotoEditorPannel
         protected void BtnLoadImage_Click(object sender, EventArgs e)
         {
             contrastHandler.HideMenu();
+            cilinderRotateHandler.HideMenu();
+            objectSizeHandler.HideMenu();
 
             fileService.LoadImageDialog();
         }
@@ -328,14 +372,18 @@ namespace PhotoEditorPannel
         protected void BtnLoadObjectImage_Click(object sender, EventArgs e)
         {
             contrastHandler.HideMenu();
+            cilinderRotateHandler.HideMenu();
 
             fileService.LoadImageObjectDialog();
+            objectSizeHandler.DisplayMenu(this, ScreenHandler.Controls.AcceptBtn, ScreenHandler.Controls.RejectBtn);
             isObjectImage = true;
         }
 
         protected void BtnSaveImage_Click(object sender, EventArgs e)
         {
             contrastHandler.HideMenu();
+            cilinderRotateHandler.HideMenu();
+            objectSizeHandler.HideMenu();
 
             fileService.SaveImageWithDrawings();
         }
@@ -349,5 +397,8 @@ namespace PhotoEditorPannel
             var dy = newPoint.Y - _lastPoint.Value.Y;
             return dx * dx + dy * dy >= MinBrushMoveDistance * MinBrushMoveDistance;
         }
+
+
+
     }
 }
